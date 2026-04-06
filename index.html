@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Tmark Office - AI Assistant</title>
+    <!-- Markdown 渲染 -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+    <!-- 代码高亮 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- KaTeX 数学公式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"></script>
+    <!-- 图标库 Phosphor + Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1"></script>
+    
+    <style>
+        :root {
+            /* 深色模式（默认） */
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-tertiary: #1a1a25;
+            --bg-hover: #252532;
+            --bg-card: #151520;
+            
+            --text-primary: #f0f0f5;
+            --text-secondary: #a0a0b0;
+            --text-tertiary: #606070;
+            --text-muted: #505060;
+            
+            --accent-primary: #3b82f6;
+            --accent-secondary: #60a5fa;
+            --accent-hover: #2563eb;
+            --accent-glow: rgba(59, 130, 246, 0.3);
+            
+            --border-primary: #2a2a3a;
+            --border-secondary: #353545;
+            --border-hover: #454555;
+            
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --info: #3b82f6;
+            
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --shadow-glow: 0 0 20px var(--accent-glow);
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            
+            --transition-fast: 0.15s ease;
+            --transition-base: 0.25s ease;
+            --transition-slow: 0.4s ease;
+            
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, Monaco, monospace;
+            
+            /* 原有变量映射 */
+            --bg-body: var(--bg-primary);
+            --bg-sidebar: var(--bg-secondary);
+            --border-light: var(--border-primary);
+            --card-bg: var(--bg-card);
+            --msg-bg: var(--bg-card);
+            --input-bg: var(--bg-tertiary);
+            --accent: var(--accent-primary);
+            --accent-gradient: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            --hover-bg: var(--bg-hover);
+            --shadow-sm: var(--shadow-sm);
+            --transition-default: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #fafafa;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f4f4f5;
+            --bg-hover: #e4e4e7;
+            --bg-card: #ffffff;
+            
+            --text-primary: #18181b;
+            --text-secondary: #52525b;
+            --text-tertiary: #a1a1aa;
+            --text-muted: #71717a;
+            
+            --accent-primary: #2563eb;
+            --accent-secondary: #3b82f6;
+            --accent-hover: #1d4ed8;
+            --accent-glow: rgba(37, 99, 235, 0.2);
+            
+            --border-primary: #e4e4e7;
+            --border-secondary: #d4d4d8;
+            --border-hover: #a1a1aa;
+            
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+            
+            --bg-body: var(--bg-primary);
+            --bg-sidebar: var(--bg-secondary);
+            --border-light: var(--border-primary);
+            --card-bg: var(--bg-card);
+            --msg-bg: var(--bg-card);
+            --input-bg: var(--bg-tertiary);
+            --hover-bg: var(--bg-hover);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-family: var(--font-sans);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color var(--transition-slow), color var(--transition-slow);
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            background: var(--bg-primary);
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-primary);
+            display: flex;
+            flex-direction: column;
+            transition: all var(--transition-base);
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100%;
+                width: 100%;
+                max-width: 100%;
+                transform: translateX(-100%);
+                box-shadow: none;
+                z-index: 1100;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+                box-shadow: 4px 0 25px rgba(0,0,0,0.2);
+            }
+            .close-sidebar-btn {
+                position: absolute;
+                top: 16px;
+                right: 16px;
+                background: var(--hover-bg);
+                border: none;
+                font-size: 1.5rem;
+                width: 44px;
+                height: 44px;
+                border-radius: 40px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                z-index: 1101;
+                color: var(--text-primary);
+            }
+        }
+        @media (min-width: 769px) {
+            .mobile-menu-btn, .close-sidebar-btn {
+                display: none;
+            }
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-primary);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .new-chat-btn {
+            margin-top: 16px;
+            width: 100%;
+            background: var(--accent-gradient);
+            border: none;
+            padding: 12px 0;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(59,130,246,0.2);
+            transition: var(--transition-default);
+        }
+
+        .new-chat-btn:hover {
+            transform: scale(0.98);
+            opacity: 0.92;
+        }
+
+        .import-export-bar {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .import-export-bar button {
+            flex: 1;
+            background: var(--hover-bg);
+            border: 1px solid var(--border-secondary);
+            border-radius: 32px;
+            padding: 8px 0;
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .import-export-bar button:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+        }
+
+        .history-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .history-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin: 16px 16px 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .session-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 12px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .session-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            background: var(--card-bg);
+            border-radius: 18px;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .session-item.active {
+            background: var(--hover-bg);
+            border-left: 3px solid var(--accent);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .session-item:hover {
+            background: var(--hover-bg);
+            transform: translateX(2px);
+        }
+
+        .session-title {
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-primary);
+        }
+
+        .session-date {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .delete-session {
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            padding: 4px 8px;
+            border-radius: 30px;
+            opacity: 0;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .session-item:hover .delete-session {
+            opacity: 1;
+        }
+
+        .delete-session:hover {
+            color: #ef4444;
+            background: rgba(239,68,68,0.1);
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid var(--border-primary);
+            padding: 16px;
+            background: var(--bg-sidebar);
+            display: flex;
+            gap: 12px;
+        }
+
+        .footer-btn {
+            flex: 1;
+            padding: 10px;
+            background: transparent;
+            border: 1px solid var(--border-secondary);
+            border-radius: 32px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            transition: all var(--transition-fast);
+        }
+
+        .footer-btn:hover {
+            background: var(--hover-bg);
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        /* 主内容区 */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* 顶部导航 */
+        .top-bar {
+            height: 64px;
+            background: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            flex-shrink: 0;
+        }
+
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .mobile-menu-btn {
+            background: var(--hover-bg);
+            border: none;
+            font-size: 1.4rem;
+            border-radius: 44px;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .top-bar-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .model-badge {
+            padding: 6px 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-secondary);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .model-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* 模型选择器 */
+        .model-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--input-bg);
+            padding: 5px 16px;
+            border-radius: 44px;
+            border: 1px solid var(--border-secondary);
+        }
+
+        select {
+            background: var(--card-bg);
+            border: 1px solid var(--border-secondary);
+            border-radius: 32px;
+            padding: 8px 14px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        /* 浏览器选择器 */
+        .browser-selector {
+            position: relative;
+        }
+
+        .browser-toggle {
+            padding: 8px 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-secondary);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            transition: all var(--transition-fast);
+            min-width: 140px;
+        }
+
+        .browser-toggle:hover {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        .browser-toggle.active {
+            border-color: var(--accent-primary);
+            color: var(--accent-secondary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .browser-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 220px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-secondary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all var(--transition-base);
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .browser-dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .browser-option {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-primary);
+        }
+
+        .browser-option:last-child {
+            border-bottom: none;
+        }
+
+        .browser-option:hover {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+        .browser-option.selected {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-secondary);
+        }
+
+        .browser-icon {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-secondary);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            font-size: 1.2rem;
+        }
+
+        .icon-btn:hover {
+            background: var(--hover-bg);
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        /* 聊天区域 */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg-primary);
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .welcome-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .welcome-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .welcome-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-desc {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 500px;
+            line-height: 1.6;
+        }
+
+        .message {
+            display: flex;
+            gap: 16px;
+            max-width: 85%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message.ai {
+            align-self: flex-start;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .message.user .avatar {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+        }
+
+        .message.ai .avatar {
+            background: var(--bg-tertiary);
+            color: var(--accent-secondary);
+            border: 1px solid var(--border-secondary);
+        }
+
+        .message-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            line-height: 1.7;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.15));
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        .search-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--success);
+            margin-bottom: 12px;
+            width: fit-content;
+        }
+
+        .search-indicator i {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* 代码块样式 */
+        .code-block-wrapper {
+            margin: 1em 0;
+            border-radius: 16px;
+            border: 1px solid var(--border-secondary);
+            background: var(--bg-tertiary);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--hover-bg);
+            padding: 8px 14px;
+            border-bottom: 1px solid var(--border-secondary);
+            font-size: 0.75rem;
+        }
+
+        .code-language {
+            color: var(--text-secondary);
+        }
+
+        pre {
+            background: var(--bg-tertiary);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            overflow-x: auto;
+            margin: 12px 0;
+            border: 1px solid var(--border-secondary);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+        }
+
+        code {
+            font-family: var(--font-mono);
+            color: var(--accent-secondary);
+            font-size: 0.9em;
+        }
+
+        /* 深度思考块 */
+        .reasoning-block {
+            margin-bottom: 16px;
+            background: rgba(245,158,11,0.08);
+            border-left: 4px solid #f59e0b;
+            border-radius: 16px;
+        }
+
+        .reasoning-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(245,158,11,0.12);
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .reasoning-content {
+            padding: 16px;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-secondary);
+            display: none;
+        }
+
+        .reasoning-content.open {
+            display: block;
+        }
+
+        .reasoning-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* 输入区域 */
+        .input-area {
+            padding: 24px 32px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-primary);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-secondary);
+            border-radius: var(--radius-xl);
+            padding: 12px;
+            transition: all var(--transition-fast);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--accent-primary);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .input-field {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            padding: 8px 12px;
+            resize: none;
+            max-height: 120px;
+            font-family: inherit;
+            line-height: 1.5;
+        }
+
+        .input-field::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            border: none;
+            background: var(--accent-primary);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            font-size: 1.2rem;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: scale(1.05);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 设置模态框 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-base);
+            z-index: 2000;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-secondary);
+            border-radius: var(--radius-xl);
+            width: 90%;
+            max-width: 560px;
+            max-height: 85vh;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            transform: scale(0.95);
+            transition: transform var(--transition-base);
+        }
+
+        .modal-overlay.show .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-md);
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            font-size: 1.2rem;
+        }
+
+        .modal-close:hover {
+            background: var(--hover-bg);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            max-height: 60vh;
+        }
+
+        .setting-group {
+            margin-bottom: 24px;
+        }
+
+        .setting-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .setting-desc {
+            font-size: 0.8rem;
+            color: var(--text-tertiary);
+            margin-bottom: 12px;
+        }
+
+        .setting-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-secondary);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            transition: all var(--transition-fast);
+            font-family: var(--font-mono);
+        }
+
+        .setting-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .theme-toggle {
+            display: flex;
+            gap: 12px;
+            padding: 4px;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            width: fit-content;
+        }
+
+        .theme-option {
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .theme-option:hover {
+            color: var(--text-primary);
+        }
+
+        .theme-option.active {
+            background: var(--bg-card);
+            color: var(--accent-secondary);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-secondary);
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+
+        .modal-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border-primary);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: none;
+        }
+
+        .btn-secondary {
+            background: var(--hover-bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn-primary {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            box-shadow: var(--shadow-glow);
+        }
+
+        /* 右键菜单 */
+        .context-menu {
+            position: fixed;
+            background: var(--bg-sidebar);
+            border-radius: 18px;
+            box-shadow: 0 20px 35px -8px rgba(0,0,0,0.2);
+            border: 1px solid var(--border-secondary);
+            z-index: 2000;
+            min-width: 190px;
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+        }
+
+        .context-menu-item {
+            padding: 12px 18px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+
+        .context-menu-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .context-menu-item.danger {
+            color: #f87171;
+        }
+
+        /* 加载动画 */
+        .typing-indicator {
+            display: flex;
+            gap: 6px;
+            padding: 8px 0;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* Toast 提示 */
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-secondary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateX(400px);
+            opacity: 0;
+            transition: all var(--transition-base);
+            z-index: 3000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.success { border-left: 4px solid var(--success); }
+        .toast.error { border-left: 4px solid var(--error); }
+        .toast.info { border-left: 4px solid var(--info); }
+
+        .toast-icon {
+            font-size: 1.3rem;
+        }
+
+        .toast.success .toast-icon { color: var(--success); }
+        .toast.error .toast-icon { color: var(--error); }
+        .toast.info .toast-icon { color: var(--info); }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .toast-message {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-secondary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-hover);
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .messages, .input-area {
+                padding: 20px;
+            }
+            
+            .message {
+                max-width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <aside class="sidebar" id="sidebarPanel">
+        <button class="close-sidebar-btn" id="closeSidebarBtn">✕</button>
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="ph ph-robot"></i>
+                </div>
+                <span>Tmark Office</span>
+            </div>
+            <button class="new-chat-btn" id="newChatBtn">
+                <i data-lucide="plus"></i>
+                <span>新对话</span>
+            </button>
+            <div class="import-export-bar">
+                <button id="exportAllBtn"><i data-lucide="download"></i> 导出</button>
+                <button id="importReplaceBtn"><i data-lucide="upload"></i> 替换</button>
+                <button id="importMergeBtn"><i data-lucide="merge"></i> 合并</button>
+            </div>
+        </div>
+        
+        <div class="history-container">
+            <div class="history-title">对话记忆 · 右键更多操作</div>
+            <div class="session-list" id="sessionList"></div>
+        </div>
+        
+        <div class="sidebar-footer">
+            <button class="footer-btn" id="themeToggleBtn" title="切换主题">
+                <i class="ph ph-moon" id="themeIcon"></i>
+                <span>深色</span>
+            </button>
+            <button class="footer-btn" id="openSettingsBtn" title="设置">
+                <i class="ph ph-gear"></i>
+                <span>设置</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- 主内容 -->
+    <main class="main">
+        <!-- 顶部导航 -->
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="ph ph-list"></i>
+                </button>
+                <span class="top-bar-title">当前对话</span>
+                <div class="model-selector">
+                    <i data-lucide="cpu" size="16"></i>
+                    <select id="modelSelect">
+                        <option value="deepseek-ai/DeepSeek-V3.2">DeepSeek-V3.2</option>
+                        <option value="deepseek-ai/DeepSeek-R1" selected>DeepSeek-R1 (深度思考)</option>
+                        <option value="moonshotai/Kimi-K2-Instruct-0905">Kimi (K2)</option>
+                        <option value="tencent/Hunyuan-A13B-Instruct">腾讯混元</option>
+                        <option value="Qwen/Qwen2.5-72B-Instruct">通义千问2.5</option>
+                        <option value="zai-org/GLM-4.6V">GLM-4.6V</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="top-bar-right">
+                <div class="browser-selector">
+                    <div class="browser-toggle" id="browserToggle">
+                        <i class="ph ph-globe" id="browserIcon"></i>
+                        <span id="browserName">未选择</span>
+                        <i class="ph ph-caret-down"></i>
+                    </div>
+                    <div class="browser-dropdown" id="browserDropdown">
+                        <div class="browser-option" data-browser="none" onclick="selectBrowser('none')">
+                            <span class="browser-icon"><i class="ph ph-x-circle"></i></span>
+                            <div>
+                                <div style="font-weight: 500;">不联网</div>
+                                <div style="font-size: 0.75rem; opacity: 0.6;">仅使用AI知识</div>
+                            </div>
+                        </div>
+                        <div class="browser-option" data-browser="bing" onclick="selectBrowser('bing')">
+                            <span class="browser-icon" style="color: #008373;"><i class="ph ph-magnifying-glass"></i></span>
+                            <div>
+                                <div style="font-weight: 500;">Bing</div>
+                                <div style="font-size: 0.75rem; opacity: 0.6;">微软搜索引擎</div>
+                            </div>
+                        </div>
+                        <div class="browser-option" data-browser="shenma" onclick="selectBrowser('shenma')">
+                            <span class="browser-icon" style="color: #ff6a00;"><i class="ph ph-horse"></i></span>
+                            <div>
+                                <div style="font-weight: 500;">神马搜索</div>
+                                <div style="font-size: 0.75rem; opacity: 0.6;">阿里移动搜索</div>
+                            </div>
+                        </div>
+                        <div class="browser-option" data-browser="baidu" onclick="selectBrowser('baidu')">
+                            <span class="browser-icon" style="color: #2932e1;"><i class="ph ph-paw-print"></i></span>
+                            <div>
+                                <div style="font-weight: 500;">百度</div>
+                                <div style="font-size: 0.75rem; opacity: 0.6;">中文搜索引擎</div>
+                            </div>
+                        </div>
+                        <div class="browser-option" data-browser="google" onclick="selectBrowser('google')">
+                            <span class="browser-icon" style="color: #4285f4;"><i class="ph ph-google-logo"></i></span>
+                            <div>
+                                <div style="font-weight: 500;">Google</div>
+                                <div style="font-size: 0.75rem; opacity: 0.6;">全球搜索引擎</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="icon-btn" onclick="clearCurrentChat()" title="清空对话">
+                    <i class="ph ph-trash"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- 聊天区域 -->
+        <div class="chat-container">
+            <div class="messages" id="messagesContainer">
+                <div class="welcome-screen">
+                    <div class="welcome-icon">
+                        <i class="ph ph-chat-teardrop-text"></i>
+                    </div>
+                    <h1 class="welcome-title">Tmark Office</h1>
+                    <p class="welcome-desc">
+                        专业级AI助手，支持多模型切换、联网搜索、深度思考。选择模型和搜索引擎开始对话，支持Markdown、LaTeX公式渲染。
+                    </p>
+                </div>
+            </div>
+            
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <textarea 
+                        class="input-field" 
+                        id="messageInput" 
+                        placeholder="输入消息... 支持 Markdown、LaTeX ( $...$ 或 $$...$$ )" 
+                        rows="1"
+                    ></textarea>
+                    <div class="input-actions">
+                        <button class="send-btn" id="sendBtn">
+                            <i data-lucide="arrow-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 设置模态框 -->
+    <div class="modal-overlay" id="settingsModal" onclick="closeSettings(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 class="modal-title">偏好设置</h2>
+                <button class="modal-close" onclick="closeSettings()">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label class="setting-label">主题模式</label>
+                    <p class="setting-desc">选择界面的颜色主题</p>
+                    <div class="theme-toggle">
+                        <div class="theme-option active" data-theme="dark" onclick="setTheme('dark')">
+                            <i class="ph ph-moon"></i>
+                            <span>深色</span>
+                        </div>
+                        <div class="theme-option" data-theme="light" onclick="setTheme('light')">
+                            <i class="ph ph-sun"></i>
+                            <span>浅色</span>
+                        </div>
+                        <div class="theme-option" data-theme="system" onclick="setTheme('system')">
+                            <i class="ph ph-desktop"></i>
+                            <span>跟随系统</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <label class="setting-label">API 配置</label>
+                    <p class="setting-desc">自定义 API 密钥和接口地址</p>
+                    <div class="checkbox-label" style="margin-bottom: 12px;">
+                        <input type="checkbox" id="customApiSwitch">
+                        <span>使用自定义 API</span>
+                    </div>
+                    <input type="text" class="setting-input" id="customApiUrl" placeholder="API地址 (如: https://api.siliconflow.cn/v1/chat/completions)" disabled>
+                    <input type="password" class="setting-input" id="customApiKey" placeholder="API Key" style="margin-top: 8px;" disabled>
+                </div>
+
+                <div class="setting-group">
+                    <label class="setting-label">默认模型</label>
+                    <p class="setting-desc">新对话自动切换的模型</p>
+                    <div class="checkbox-label" style="margin-bottom: 12px;">
+                        <input type="checkbox" id="defaultModelSwitch">
+                        <span>启用默认模型</span>
+                    </div>
+                    <select class="setting-input" id="defaultModelSelect" disabled>
+                        <option value="deepseek-ai/DeepSeek-V3.2">DeepSeek-V3.2</option>
+                        <option value="deepseek-ai/DeepSeek-R1">DeepSeek-R1 (深度思考)</option>
+                        <option value="moonshotai/Kimi-K2-Instruct-0905">Kimi (K2)</option>
+                        <option value="tencent/Hunyuan-A13B-Instruct">腾讯混元</option>
+                        <option value="Qwen/Qwen2.5-72B-Instruct">通义千问2.5</option>
+                        <option value="zai-org/GLM-4.6V">GLM-4.6V</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label class="setting-label">字体设置</label>
+                    <p class="setting-desc">选择代码显示字体</p>
+                    <div class="checkbox-label" style="margin-bottom: 12px;">
+                        <input type="checkbox" id="monoOnlySwitch">
+                        <span>仅等宽字体</span>
+                    </div>
+                    <select class="setting-input" id="fontSelect"></select>
+                </div>
+
+                <div class="setting-group">
+                    <label class="setting-label">搜索设置</label>
+                    <p class="setting-desc">默认搜索引擎</p>
+                    <select class="setting-input" id="defaultBrowser" onchange="saveDefaultBrowser(this.value)">
+                        <option value="none">不联网</option>
+                        <option value="bing">Bing</option>
+                        <option value="shenma">神马搜索</option>
+                        <option value="baidu">百度</option>
+                        <option value="google">Google</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label class="setting-label">关于</label>
+                    <p class="setting-desc">Tmark Office - 多模型 AI 聚合</p>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+                        支持深度思考、公式渲染、对话记忆、联网搜索<br>
+                        开发者：yeziy-123<br>
+                        © 2026
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeSettings()">取消</button>
+                <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div class="toast" id="toast">
+        <i class="ph ph-check-circle toast-icon"></i>
+        <div class="toast-content">
+            <div class="toast-title">成功</div>
+            <div class="toast-message" id="toastMessage">操作已完成</div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 配置与状态 ====================
+        const allFonts = [
+            { name: "默认等宽", value: "'SF Mono', Monaco, 'Cascadia Code', monospace", monospace: true },
+            { name: "Fira Code", value: "'Fira Code', monospace", monospace: true },
+            { name: "JetBrains Mono", value: "'JetBrains Mono', monospace", monospace: true },
+            { name: "Source Code Pro", value: "'Source Code Pro', monospace", monospace: true },
+            { name: "Courier New", value: "'Courier New', monospace", monospace: true },
+            { name: "Consolas", value: "'Consolas', monospace", monospace: true }
+        ];
+
+        const browserConfig = {
+            none: { name: '未选择', icon: 'ph-globe', color: 'var(--text-tertiary)', searchUrl: null },
+            bing: { name: 'Bing', icon: 'ph-magnifying-glass', color: '#008373', searchUrl: 'https://www.bing.com/search?q=' },
+            shenma: { name: '神马', icon: 'ph-horse', color: '#ff6a00', searchUrl: 'https://www.sm.cn/s?q=' },
+            baidu: { name: '百度', icon: 'ph-paw-print', color: '#2932e1', searchUrl: 'https://www.baidu.com/s?wd=' },
+            google: { name: 'Google', icon: 'ph-google-logo', color: '#4285f4', searchUrl: 'https://www.google.com/search?q=' }
+        };
+
+        let DEFAULT_API_URL = "https://api.siliconflow.cn/v1/chat/completions";
+        let DEFAULT_API_KEY = "sk-gqbrvtgwvjqlatovwljvnipzwsmkcttmgqxxinbqcgzeqlqv";
+        
+        let sessions = new Map();
+        let currentSessionId = null;
+        let currentController = null;
+        let isLoading = false;
+        let expandedReasoningState = new Map();
+        let contextMenuDiv = null;
+        let currentContextSessionId = null;
+        let currentBrowser = null;
+        let config = {
+            apiUrl: DEFAULT_API_URL,
+            apiKey: DEFAULT_API_KEY,
+            theme: 'dark',
+            defaultBrowser: 'none',
+            defaultModelSwitch: false,
+            defaultModel: 'deepseek-ai/DeepSeek-R1',
+            customApiSwitch: false,
+            customApiUrl: '',
+            customApiKey: '',
+            monoOnlySwitch: false,
+            fontSelect: allFonts[0].value
+        };
+
+        // ==================== 工具函数 ====================
+        function generateMessageUid() { 
+            return `msg_${Date.now()}_${Math.random().toString(36).substr(2, 8)}`; 
+        }
+        
+        function generateSessionId() { 
+            return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8); 
+        }
+        
+        function getCurrentModel() { 
+            return document.getElementById('modelSelect').value; 
+        }
+        
+        function isR1Model() { 
+            return getCurrentModel().includes('DeepSeek-R1'); 
+        }
+        
+        function getApiConfig() { 
+            if (document.getElementById('customApiSwitch').checked) { 
+                const url = document.getElementById('customApiUrl').value.trim(); 
+                const key = document.getElementById('customApiKey').value.trim(); 
+                if (url && key) return { apiUrl: url, apiKey: key }; 
+            } 
+            return { apiUrl: DEFAULT_API_URL, apiKey: DEFAULT_API_KEY }; 
+        }
+
+        // ==================== 主题管理 ====================
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            setTheme(next);
+        }
+
+        function setTheme(theme) {
+            if (theme === 'system') {
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                applyTheme(prefersDark ? 'dark' : 'light');
+            } else {
+                applyTheme(theme);
+            }
+            
+            document.querySelectorAll('.theme-option').forEach(opt => {
+                opt.classList.toggle('active', opt.dataset.theme === theme);
+            });
+            
+            config.theme = theme;
+            saveToStorage();
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            const icon = document.getElementById('themeIcon');
+            const btn = document.getElementById('themeToggleBtn');
+            if (icon) {
+                icon.className = theme === 'dark' ? 'ph ph-moon' : 'ph ph-sun';
+            }
+            if (btn) {
+                btn.innerHTML = `<i class="${theme === 'dark' ? 'ph ph-moon' : 'ph ph-sun'}"></i> <span>${theme === 'dark' ? '深色' : '浅色'}</span>`;
+            }
+        }
+
+        // ==================== 浏览器选择 ====================
+        function toggleBrowserMenu() {
+            document.getElementById('browserDropdown').classList.toggle('show');
+        }
+
+        function selectBrowser(browser) {
+            currentBrowser = browser === 'none' ? null : browser;
+            const cfg = browserConfig[browser];
+            
+            const toggle = document.getElementById('browserToggle');
+            const icon = document.getElementById('browserIcon');
+            const name = document.getElementById('browserName');
+            
+            if (currentBrowser) {
+                toggle.classList.add('active');
+                icon.className = `ph ${cfg.icon}`;
+                icon.style.color = cfg.color;
+                name.textContent = cfg.name;
+                name.style.color = 'var(--accent-secondary)';
+            } else {
+                toggle.classList.remove('active');
+                icon.className = 'ph ph-globe';
+                icon.style.color = '';
+                name.textContent = '未选择';
+                name.style.color = '';
+            }
+            
+            document.querySelectorAll('.browser-option').forEach(opt => {
+                opt.classList.toggle('selected', opt.dataset.browser === browser);
+            });
+            
+            document.getElementById('browserDropdown').classList.remove('show');
+        }
+
+        // ==================== 消息渲染 ====================
+        function renderMarkdownToHtml(text) { 
+            if (!text) return ''; 
+            try { 
+                let html = marked.parse(text); 
+                const temp = document.createElement('div'); 
+                temp.innerHTML = html; 
+                temp.querySelectorAll('pre > code').forEach(block => { 
+                    const pre = block.parentNode; 
+                    let lang = ''; 
+                    const cls = block.className.split(' '); 
+                    for (let c of cls) if (c.startsWith('language-')) lang = c.replace('language-', ''); 
+                    const wrapper = document.createElement('div'); 
+                    wrapper.className = 'code-block-wrapper'; 
+                    const header = document.createElement('div'); 
+                    header.className = 'code-header'; 
+                    header.innerHTML = `<span class="code-language">${lang || 'plaintext'}</span><i data-lucide="copy" size="14" style="cursor:pointer"></i>`; 
+                    const newPre = pre.cloneNode(true); 
+                    wrapper.appendChild(header); 
+                    wrapper.appendChild(newPre); 
+                    pre.parentNode.replaceChild(wrapper, pre); 
+                }); 
+                return DOMPurify.sanitize(temp.innerHTML); 
+            } catch(e) { 
+                return text.replace(/</g, '&lt;'); 
+            } 
+        }
+
+        async function finalizeMessageRendering(container) { 
+            container.querySelectorAll('.code-block-wrapper pre code').forEach(block => hljs.highlightElement(block)); 
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(container, { 
+                    delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false}], 
+                    throwOnError: false 
+                }); 
+            }
+            lucide.createIcons(); 
+        }
+
+        // ==================== 存储管理 ====================
+        function persistSessions() { 
+            const obj = {}; 
+            for (let [id, sess] of sessions) obj[id] = { id, title: sess.title, createdAt: sess.createdAt, updatedAt: sess.updatedAt, messages: sess.messages.map(m => ({ ...m })) }; 
+            localStorage.setItem('deepchat_sessions', JSON.stringify(obj)); 
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('deepchat_settings', JSON.stringify({
+                defaultModelSwitch: document.getElementById('defaultModelSwitch').checked,
+                defaultModel: document.getElementById('defaultModelSelect').value,
+                customApiSwitch: document.getElementById('customApiSwitch').checked,
+                customApiUrl: document.getElementById('customApiUrl').value,
+                customApiKey: document.getElementById('customApiKey').value,
+                monoOnlySwitch: document.getElementById('monoOnlySwitch').checked,
+                fontSelect: document.getElementById('fontSelect').value,
+                theme: config.theme,
+                defaultBrowser: document.getElementById('defaultBrowser').value
+            }));
+        }
+
+        function loadSettings() { 
+            const saved = localStorage.getItem('deepchat_settings'); 
+            if (saved) { 
+                try { 
+                    const s = JSON.parse(saved); 
+                    document.getElementById('defaultModelSwitch').checked = s.defaultModelSwitch || false; 
+                    document.getElementById('defaultModelSelect').value = s.defaultModel || 'deepseek-ai/DeepSeek-R1'; 
+                    document.getElementById('defaultModelSelect').disabled = !s.defaultModelSwitch; 
+                    document.getElementById('customApiSwitch').checked = s.customApiSwitch || false; 
+                    document.getElementById('customApiUrl').value = s.customApiUrl || ''; 
+                    document.getElementById('customApiKey').value = s.customApiKey || ''; 
+                    document.getElementById('customApiUrl').disabled = !s.customApiSwitch; 
+                    document.getElementById('customApiKey').disabled = !s.customApiSwitch; 
+                    document.getElementById('monoOnlySwitch').checked = s.monoOnlySwitch || false; 
+                    if (s.theme) config.theme = s.theme;
+                    if (s.defaultBrowser) {
+                        config.defaultBrowser = s.defaultBrowser;
+                        document.getElementById('defaultBrowser').value = s.defaultBrowser;
+                        if (s.defaultBrowser !== 'none') {
+                            selectBrowser(s.defaultBrowser);
+                        }
+                    }
+                } catch(e) {} 
+            } 
+            refreshFontSelect(); 
+            applyTheme(config.theme);
+        }
+
+        function refreshFontSelect() { 
+            const monoOnly = document.getElementById('monoOnlySwitch').checked; 
+            const fontSelect = document.getElementById('fontSelect'); 
+            let filtered = monoOnly ? allFonts.filter(f => f.monospace) : allFonts; 
+            fontSelect.innerHTML = ''; 
+            filtered.forEach(f => { 
+                const opt = document.createElement('option'); 
+                opt.value = f.value; 
+                opt.textContent = f.name; 
+                fontSelect.appendChild(opt); 
+            }); 
+            document.documentElement.style.setProperty('--font-mono', fontSelect.value);
+        }
+
+        function applyDefaultModelOnNewChat() { 
+            if (document.getElementById('defaultModelSwitch').checked) {
+                document.getElementById('modelSelect').value = document.getElementById('defaultModelSelect').value; 
+            }
+        }
+
+        function saveDefaultBrowser(value) {
+            config.defaultBrowser = value;
+            saveToStorage();
+        }
+
+        // ==================== 会话管理 ====================
+        function updateSession(sessionId, updates) { 
+            const sess = sessions.get(sessionId); 
+            if (!sess) return; 
+            Object.assign(sess, updates); 
+            sess.updatedAt = Date.now(); 
+            if ((!sess.title || sess.title === "新对话") && sess.messages.length) { 
+                const firstUser = sess.messages.find(m => m.role === 'user'); 
+                if (firstUser?.content) sess.title = firstUser.content.substring(0, 28) || "新对话"; 
+            } 
+            persistSessions(); 
+            renderSessionList(); 
+        }
+
+        function addMessageToSession(sessionId, role, content, reasoning = null, reasoningTime = null) { 
+            const sess = sessions.get(sessionId); 
+            if (!sess) return; 
+            sess.messages.push({ 
+                uid: generateMessageUid(), 
+                role, 
+                content, 
+                timestamp: Date.now(), 
+                reasoning: reasoning || '', 
+                reasoningTime 
+            }); 
+            updateSession(sessionId, { messages: sess.messages }); 
+        }
+
+        function updateLastAssistantMessage(sessionId, content, reasoning = null, reasoningTime = null) { 
+            const sess = sessions.get(sessionId); 
+            if (!sess) return; 
+            const last = sess.messages[sess.messages.length - 1]; 
+            if (last && last.role === 'assistant') { 
+                if (content !== undefined) last.content = content; 
+                if (reasoning !== undefined) last.reasoning = reasoning; 
+                if (reasoningTime !== undefined) last.reasoningTime = reasoningTime; 
+            } else { 
+                sess.messages.push({ 
+                    uid: generateMessageUid(), 
+                    role: 'assistant', 
+                    content: content || '', 
+                    reasoning: reasoning || '', 
+                    reasoningTime, 
+                    timestamp: Date.now() 
+                }); 
+            } 
+            updateSession(sessionId, { messages: sess.messages }); 
+        }
+
+        function createNewSession() { 
+            applyDefaultModelOnNewChat(); 
+            const newId = generateSessionId(); 
+            sessions.set(newId, { 
+                id: newId, 
+                title: "新对话", 
+                messages: [], 
+                createdAt: Date.now(), 
+                updatedAt: Date.now() 
+            }); 
+            persistSessions(); 
+            return newId; 
+        }
+
+        function switchToSession(sessionId) { 
+            if (isLoading && currentController) { 
+                currentController.abort(); 
+                currentController = null; 
+                isLoading = false; 
+                enableInputs(true); 
+            } 
+            if (!sessions.has(sessionId)) return; 
+            currentSessionId = sessionId; 
+            expandedReasoningState.clear(); 
+            renderMessages(); 
+            renderSessionList(); 
+            scrollToBottom(); 
+            closeSidebar(); 
+        }
+
+        function deleteSessionById(sessionId, silent = false) { 
+            if (sessions.size <= 1) { 
+                if (!silent && !confirm("至少保留一个对话，清空当前对话内容？")) return; 
+                const sess = sessions.get(sessionId); 
+                if (sess) { 
+                    sess.messages = []; 
+                    sess.title = "新对话"; 
+                    updateSession(sessionId, { messages: [], title: "新对话" }); 
+                    if (currentSessionId === sessionId) renderMessages(); 
+                } 
+                return; 
+            } 
+            sessions.delete(sessionId); 
+            persistSessions(); 
+            if (currentSessionId === sessionId) switchToSession(sessions.keys().next().value); 
+            else renderSessionList(); 
+        }
+
+        function exportSession(sessionId) { 
+            const sess = sessions.get(sessionId); 
+            if (!sess) return; 
+            const data = JSON.stringify({ type: "single_session", session: sess }, null, 2); 
+            const blob = new Blob([data], { type: 'application/json' }); 
+            const url = URL.createObjectURL(blob); 
+            const a = document.createElement('a'); 
+            a.href = url; 
+            a.download = `session_${sess.title.replace(/[\\/:*?"<>|]/g, '_')}_${Date.now()}.json`; 
+            a.click(); 
+            URL.revokeObjectURL(url); 
+            showToast('success', '导出成功', '对话已导出为JSON文件');
+        }
+
+        function exportAllSessions() { 
+            const all = Array.from(sessions.values()).map(s => ({ ...s, messages: s.messages })); 
+            const data = JSON.stringify({ type: "all_sessions", version: "1.0", sessions: all }, null, 2); 
+            const blob = new Blob([data], { type: 'application/json' }); 
+            const url = URL.createObjectURL(blob); 
+            const a = document.createElement('a'); 
+            a.href = url; 
+            a.download = `tmark_office_all_${Date.now()}.json`; 
+            a.click(); 
+            URL.revokeObjectURL(url); 
+            showToast('success', '导出成功', `已导出 ${sessions.size} 个对话`);
+        }
+
+        function importSessionsFromFile(file, mode) { 
+            const reader = new FileReader(); 
+            reader.onload = (e) => { 
+                try { 
+                    const json = JSON.parse(e.target.result); 
+                    let imported = []; 
+                    if (json.type === "all_sessions" && Array.isArray(json.sessions)) imported = json.sessions; 
+                    else if (json.type === "single_session" && json.session) imported = [json.session]; 
+                    else if (json.sessions && Array.isArray(json.sessions)) imported = json.sessions; 
+                    else if (json.id && json.messages) imported = [json]; 
+                    else throw new Error("格式不支持"); 
+                    
+                    if (imported.length === 0) return; 
+                    if (mode === 'replace' && !confirm(`替换所有对话 (${imported.length}个)？`)) return; 
+                    if (mode === 'merge' && !confirm(`合并 ${imported.length} 个对话？`)) return; 
+                    if (mode === 'replace') sessions.clear(); 
+                    
+                    for (const sess of imported) { 
+                        let newId = sess.id; 
+                        if (mode === 'merge' && sessions.has(newId)) newId = generateSessionId(); 
+                        else if (!newId) newId = generateSessionId(); 
+                        if (!sess.messages) sess.messages = []; 
+                        sess.messages = sess.messages.map(m => { 
+                            if (!m.uid) m.uid = generateMessageUid(); 
+                            return m; 
+                        }); 
+                        sessions.set(newId, { 
+                            id: newId, 
+                            title: sess.title || "新对话", 
+                            messages: sess.messages, 
+                            createdAt: sess.createdAt || Date.now(), 
+                            updatedAt: sess.updatedAt || Date.now() 
+                        }); 
+                    } 
+                    if (mode === 'replace' && sessions.size === 0) createNewSession(); 
+                    persistSessions(); 
+                    switchToSession(sessions.keys().next().value); 
+                    showToast('success', '导入成功', `共 ${sessions.size} 个对话`);
+                } catch(err) { 
+                    showToast('error', '导入失败', err.message);
+                } 
+            }; 
+            reader.readAsText(file); 
+        }
+
+        async function copyRichText(content) { 
+            const html = renderMarkdownToHtml(content); 
+            try { 
+                await navigator.clipboard.write([
+                    new ClipboardItem({ 
+                        'text/plain': new Blob([content], { type: 'text/plain' }), 
+                        'text/html': new Blob([html], { type: 'text/html' }) 
+                    })
+                ]); 
+                showToast('success', '已复制', '内容已复制到剪贴板（带格式）');
+            } catch(e) { 
+                showToast('error', '复制失败', '请手动复制');
+            } 
+        }
+
+        // ==================== UI 渲染 ====================
+        function renderMessages() { 
+            const container = document.getElementById('messagesContainer'); 
+            const session = sessions.get(currentSessionId); 
+            if (!session || !session.messages.length) { 
+                container.innerHTML = `
+                    <div class="welcome-screen">
+                        <div class="welcome-icon">
+                            <i class="ph ph-chat-teardrop-text"></i>
+                        </div>
+                        <h1 class="welcome-title">Tmark Office</h1>
+                        <p class="welcome-desc">
+                            专业级AI助手，支持多模型切换、联网搜索、深度思考。选择模型和搜索引擎开始对话，支持Markdown、LaTeX公式渲染。
+                        </p>
+                    </div>
+                `; 
+                lucide.createIcons(); 
+                return; 
+            } 
+            
+            container.innerHTML = ''; 
+            session.messages.forEach(msg => { 
+                const isUser = msg.role === 'user'; 
+                const msgDiv = document.createElement('div'); 
+                msgDiv.className = `message ${isUser ? 'user' : 'ai'}`; 
+                msgDiv.addEventListener('contextmenu', (e) => { 
+                    e.preventDefault(); 
+                    showMessageContextMenu(e.clientX, e.clientY, msg.content); 
+                }); 
+                
+                const avatar = document.createElement('div'); 
+                avatar.className = `avatar`; 
+                avatar.innerHTML = isUser ? '<i class="ph ph-user"></i>' : '<i class="ph ph-robot"></i>';
+                
+                const contentDiv = document.createElement('div'); 
+                contentDiv.className = 'message-content'; 
+                
+                if (!isUser && msg.reasoning && msg.reasoning.trim()) { 
+                    const block = document.createElement('div'); 
+                    block.className = 'reasoning-block'; 
+                    const header = document.createElement('div'); 
+                    header.className = 'reasoning-header'; 
+                    const timeText = (msg.reasoningTime && msg.reasoningTime > 0) ? ` ${msg.reasoningTime.toFixed(1)}秒` : '深度思考中...'; 
+                    header.innerHTML = `<span>深度思考过程</span><span class="reasoning-time">${timeText}</span><span>▼</span>`; 
+                    const reasoningDiv = document.createElement('div'); 
+                    reasoningDiv.className = 'reasoning-content'; 
+                    reasoningDiv.innerHTML = renderMarkdownToHtml(msg.reasoning); 
+                    if (expandedReasoningState.get(msg.uid)) reasoningDiv.classList.add('open'); 
+                    header.onclick = () => { 
+                        reasoningDiv.classList.toggle('open'); 
+                        expandedReasoningState.set(msg.uid, reasoningDiv.classList.contains('open')); 
+                    }; 
+                    block.appendChild(header); 
+                    block.appendChild(reasoningDiv); 
+                    contentDiv.appendChild(block); 
+                } 
+                
+                const mainHtml = renderMarkdownToHtml(msg.content || ''); 
+                const mainDiv = document.createElement('div'); 
+                mainDiv.innerHTML = mainHtml; 
+                contentDiv.appendChild(mainDiv); 
+                msgDiv.append(avatar, contentDiv); 
+                container.appendChild(msgDiv); 
+                finalizeMessageRendering(msgDiv); 
+            }); 
+            scrollToBottom(); 
+        }
+
+        function renderSessionList() { 
+            const container = document.getElementById('sessionList'); 
+            if (!container) return; 
+            const sorted = Array.from(sessions.values()).sort((a,b) => b.updatedAt - a.updatedAt); 
+            container.innerHTML = ''; 
+            sorted.forEach(sess => { 
+                const div = document.createElement('div'); 
+                div.className = `session-item ${currentSessionId === sess.id ? 'active' : ''}`; 
+                div.addEventListener('click', (e) => { 
+                    if (e.target.closest('.delete-session')) return; 
+                    switchToSession(sess.id); 
+                }); 
+                div.addEventListener('contextmenu', (e) => { 
+                    e.preventDefault(); 
+                    showContextMenu(e.clientX, e.clientY, sess.id); 
+                }); 
+                
+                const info = document.createElement('div'); 
+                info.style.flex = '1';
+                info.style.overflow = 'hidden';
+                info.innerHTML = `
+                    <div class="session-title">${sess.title || '新对话'}</div>
+                    <div class="session-date">${new Date(sess.updatedAt).toLocaleString('zh-CN')}</div>
+                `;
+                
+                const del = document.createElement('button'); 
+                del.innerHTML = '<i data-lucide="trash-2" size="14"></i>'; 
+                del.className = 'delete-session'; 
+                del.addEventListener('click', (e) => { 
+                    e.stopPropagation(); 
+                    deleteSessionById(sess.id); 
+                }); 
+                
+                div.append(info, del); 
+                container.appendChild(div); 
+            }); 
+            lucide.createIcons(); 
+        }
+
+        // ==================== 右键菜单 ====================
+        function showContextMenu(x, y, sessionId) { 
+            if (contextMenuDiv) contextMenuDiv.remove(); 
+            currentContextSessionId = sessionId; 
+            const menu = document.createElement('div'); 
+            menu.className = 'context-menu'; 
+            menu.style.left = x + 'px'; 
+            menu.style.top = y + 'px'; 
+            
+            const exportItem = document.createElement('div'); 
+            exportItem.className = 'context-menu-item'; 
+            exportItem.innerHTML = '<i data-lucide="file-text"></i> 导出此对话'; 
+            exportItem.onclick = () => { 
+                if (currentContextSessionId) exportSession(currentContextSessionId); 
+                menu.remove(); 
+            }; 
+            
+            const deleteItem = document.createElement('div'); 
+            deleteItem.className = 'context-menu-item danger'; 
+            deleteItem.innerHTML = '<i data-lucide="trash"></i> 删除对话'; 
+            deleteItem.onclick = () => { 
+                if (currentContextSessionId) deleteSessionById(currentContextSessionId); 
+                menu.remove(); 
+            }; 
+            
+            menu.appendChild(exportItem); 
+            menu.appendChild(deleteItem); 
+            document.body.appendChild(menu); 
+            lucide.createIcons(); 
+            
+            const close = (e) => { 
+                if (!menu.contains(e.target)) {
+                    menu.remove();
+                    document.removeEventListener('click', close);
+                }
+            }; 
+            setTimeout(() => document.addEventListener('click', close), 10); 
+        }
+
+        function showMessageContextMenu(x, y, content) { 
+            if (contextMenuDiv) contextMenuDiv.remove(); 
+            const menu = document.createElement('div'); 
+            menu.className = 'context-menu'; 
+            menu.style.left = x + 'px'; 
+            menu.style.top = y + 'px'; 
+            
+            const items = ['带格式复制','复制Markdown源码','纯文本复制']; 
+            const handlers = [
+                () => copyRichText(content), 
+                async () => { 
+                    await navigator.clipboard.writeText(content); 
+                    showToast('success', '已复制', 'Markdown源码已复制');
+                }, 
+                async () => { 
+                    const div = document.createElement('div'); 
+                    div.innerHTML = renderMarkdownToHtml(content); 
+                    await navigator.clipboard.writeText(div.innerText); 
+                    showToast('success', '已复制', '纯文本已复制');
+                }
+            ]; 
+            
+            items.forEach((txt, idx) => { 
+                const div = document.createElement('div'); 
+                div.className = 'context-menu-item'; 
+                div.innerHTML = `<i data-lucide="copy"></i> ${txt}`; 
+                div.onclick = () => { 
+                    handlers[idx](); 
+                    menu.remove(); 
+                }; 
+                menu.appendChild(div); 
+            }); 
+            
+            document.body.appendChild(menu); 
+            lucide.createIcons(); 
+            
+            const close = (e) => { 
+                if (!menu.contains(e.target)) {
+                    menu.remove();
+                    document.removeEventListener('click', close);
+                }
+            }; 
+            setTimeout(() => document.addEventListener('click', close), 10); 
+        }
+
+        // ==================== 聊天功能 ====================
+        function scrollToBottom() { 
+            const c = document.getElementById('messagesContainer'); 
+            if (c) setTimeout(() => c.scrollTop = c.scrollHeight, 50); 
+        }
+
+        function enableInputs(enabled) { 
+            document.getElementById('sendBtn').disabled = !enabled; 
+            document.getElementById('messageInput').disabled = !enabled; 
+            if (enabled) document.getElementById('messageInput').focus(); 
+        }
+
+        function addLoading() {
+            const id = 'loading-' + Date.now();
+            const container = document.getElementById('messagesContainer');
+            const div = document.createElement('div');
+            div.className = 'message ai';
+            div.id = id;
+            div.innerHTML = `
+                <div class="avatar"><i class="ph ph-robot"></i></div>
+                <div class="message-content">
+                    <div class="typing-indicator">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <div class="loading-text" style="font-size: 0.8rem; color: var(--text-tertiary); margin-top: 8px;">思考中...</div>
+                </div>
+            `;
+            container.appendChild(div);
+            scrollToBottom();
+            return id;
+        }
+
+        function updateLoadingText(id, text) {
+            const el = document.querySelector(`#${id} .loading-text`);
+            if (el) el.textContent = text;
+        }
+
+        function removeLoading(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        async function performSearch(query) {
+            if (!currentBrowser) return null;
+            const cfg = browserConfig[currentBrowser];
+            
+            // 在新窗口打开搜索
+            window.open(cfg.searchUrl + encodeURIComponent(query), '_blank');
+            
+            // 模拟等待
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            
+            return {
+                engine: currentBrowser,
+                query: query,
+                timestamp: new Date().toISOString()
+            };
+        }
+
+        async function sendMessageToAI(userMessage) { 
+            const sessionId = currentSessionId; 
+            const sess = sessions.get(sessionId); 
+            if (!sess) return false; 
+            
+            // 添加用户消息
+            addMessageToSession(sessionId, 'user', userMessage); 
+            renderMessages(); 
+            
+            // 执行搜索（如果选择了浏览器）
+            let searchResults = null;
+            if (currentBrowser) {
+                const loadingId = addLoading();
+                updateLoadingText(loadingId, '正在搜索...');
+                searchResults = await performSearch(userMessage);
+                removeLoading(loadingId);
+                
+                // 在AI回复中显示搜索指示器
+                if (searchResults) {
+                    const container = document.getElementById('messagesContainer');
+                    const indicator = document.createElement('div');
+                    indicator.className = 'message ai';
+                    indicator.id = 'search-indicator-temp';
+                    indicator.innerHTML = `
+                        <div class="avatar"><i class="ph ph-robot"></i></div>
+                        <div class="message-content">
+                            <div class="search-indicator">
+                                <i class="ph ph-magnifying-glass"></i>
+                                <span>通过 ${browserConfig[searchResults.engine].name} 搜索: "${searchResults.query}"</span>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(indicator);
+                    scrollToBottom();
+                }
+            }
+            
+            // 准备API消息
+            const sys = { 
+                role: "system", 
+                content: `你是 Tmark Office AI助手，使用Markdown美化回答，支持LaTeX公式。${searchResults ? `用户通过${browserConfig[searchResults.engine].name}搜索了"${searchResults.query}"，请结合搜索结果回答。` : ''}` 
+            }; 
+            let apiMessages = [sys]; 
+            for (let i = 0; i < sess.messages.length; i++) {
+                const msg = sess.messages[i];
+                apiMessages.push({ role: msg.role, content: msg.content });
+            }
+            
+            const model = getCurrentModel(); 
+            const isR1 = isR1Model(); 
+            const start = performance.now(); 
+            let fullContent = "", fullReasoning = ""; 
+            let finished = false; 
+            isLoading = true; 
+            enableInputs(false); 
+            
+            // 移除临时搜索指示器
+            const tempIndicator = document.getElementById('search-indicator-temp');
+            if (tempIndicator) tempIndicator.remove();
+            
+            if (currentController) currentController.abort(); 
+            currentController = new AbortController(); 
+            const { apiUrl, apiKey } = getApiConfig(); 
+            
+            try { 
+                const res = await fetch(apiUrl, { 
+                    method: 'POST', 
+                    headers: { 
+                        'Authorization': `Bearer ${apiKey}`, 
+                        'Content-Type': 'application/json' 
+                    }, 
+                    body: JSON.stringify({ 
+                        model, 
+                        messages: apiMessages, 
+                        stream: true, 
+                        temperature: 0.7, 
+                        max_tokens: 4096 
+                    }), 
+                    signal: currentController.signal 
+                }); 
+                
+                if (!res.ok) throw new Error(`API ${res.status}`); 
+                
+                const reader = res.body.getReader(); 
+                const decoder = new TextDecoder(); 
+                let buffer = ""; 
+                
+                while (true) { 
+                    const { done, value } = await reader.read(); 
+                    if (done) break; 
+                    buffer += decoder.decode(value, { stream: true }); 
+                    const lines = buffer.split("\n"); 
+                    buffer = lines.pop() || ""; 
+                    
+                    for (const line of lines) { 
+                        const trimmed = line.trim(); 
+                        if (!trimmed || trimmed === "data: [DONE]") continue; 
+                        if (trimmed.startsWith("data: ")) { 
+                            try { 
+                                const json = JSON.parse(trimmed.slice(6)); 
+                                const delta = json.choices?.[0]?.delta; 
+                                if (delta) { 
+                                    if (isR1 && delta.reasoning_content) fullReasoning += delta.reasoning_content; 
+                                    if (delta.content) fullContent += delta.content; 
+                                    updateLastAssistantMessage(sessionId, fullContent, fullReasoning); 
+                                    renderMessages(); 
+                                    scrollToBottom(); 
+                                } 
+                            } catch(e) {} 
+                        } 
+                    } 
+                } 
+                finished = true; 
+            } catch (error) { 
+                if (error.name !== 'AbortError') { 
+                    fullContent = `错误: ${error.message}`; 
+                    updateLastAssistantMessage(sessionId, fullContent, fullReasoning); 
+                    renderMessages(); 
+                    showToast('error', '请求失败', error.message);
+                } 
+            } finally { 
+                isLoading = false; 
+                enableInputs(true); 
+                currentController = null; 
+                if (finished) {
+                    updateLastAssistantMessage(sessionId, fullContent, fullReasoning, (performance.now() - start) / 1000); 
+                }
+                renderMessages(); 
+                scrollToBottom(); 
+            } 
+            return true; 
+        }
+
+        async function handleSend() { 
+            if (isLoading) { 
+                if (currentController) { 
+                    currentController.abort(); 
+                    currentController = null; 
+                    isLoading = false; 
+                    enableInputs(true); 
+                } 
+                return; 
+            } 
+            
+            const input = document.getElementById('messageInput'); 
+            const msg = input.value.trim(); 
+            if (!msg) return; 
+            
+            // 移除欢迎界面
+            const container = document.getElementById('messagesContainer');
+            if (container.querySelector('.welcome-screen')) {
+                container.innerHTML = '';
+            }
+            
+            input.value = ''; 
+            input.style.height = 'auto'; 
+            await sendMessageToAI(msg); 
+        }
+
+        function startNewChat() { 
+            if (isLoading && currentController) { 
+                currentController.abort(); 
+                isLoading = false; 
+                enableInputs(true); 
+            } 
+            const newId = createNewSession(); 
+            switchToSession(newId); 
+            closeSidebar(); 
+            showToast('success', '新对话', '已开始新的对话');
+        }
+
+        function clearCurrentChat() {
+            if (!currentSessionId) return;
+            const sess = sessions.get(currentSessionId);
+            if (!sess || sess.messages.length === 0) return;
+            
+            if (confirm('确定要清空当前对话吗？')) {
+                sess.messages = [];
+                sess.title = "新对话";
+                updateSession(currentSessionId, { messages: [], title: "新对话" });
+                renderMessages();
+                showToast('info', '已清空', '对话内容已清除');
+            }
+        }
+
+        // ==================== 设置模态框 ====================
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('show');
+            refreshFontSelect();
+        }
+
+        function closeSettings(e) {
+            if (!e || e.target === document.getElementById('settingsModal')) {
+                document.getElementById('settingsModal').classList.remove('show');
+            }
+        }
+
+        function saveSettings() {
+            config.apiKey = document.getElementById('customApiKey').value.trim();
+            config.apiUrl = document.getElementById('customApiUrl').value.trim();
+            config.theme = document.querySelector('.theme-option.active')?.dataset.theme || 'dark';
+            
+            saveToStorage();
+            closeSettings();
+            showToast('success', '设置已保存', '配置已更新');
+        }
+
+        // ==================== Toast 提示 ====================
+        function showToast(type, title, message) {
+            const toast = document.getElementById('toast');
+            toast.className = `toast ${type}`;
+            
+            const iconMap = {
+                success: 'check-circle',
+                error: 'x-circle',
+                info: 'info'
+            };
+            
+            toast.querySelector('.toast-icon').className = `ph ph-${iconMap[type]} toast-icon`;
+            toast.querySelector('.toast-title').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+            
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ==================== 侧边栏控制 ====================
+        function closeSidebar() { 
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebarPanel').classList.remove('open');
+            }
+        }
+
+        function openSidebar() { 
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebarPanel').classList.add('open');
+            }
+        }
+
+        // ==================== 初始化 ====================
+        function initialize() { 
+            // 加载设置
+            loadSettings(); 
+            
+            // 事件监听
+            document.getElementById('sendBtn').addEventListener('click', handleSend); 
+            document.getElementById('newChatBtn').addEventListener('click', startNewChat); 
+            document.getElementById('exportAllBtn').addEventListener('click', exportAllSessions); 
+            document.getElementById('importReplaceBtn').addEventListener('click', () => { 
+                const input = document.createElement('input'); 
+                input.type = 'file'; 
+                input.accept = 'application/json'; 
+                input.onchange = (e) => { 
+                    if (e.target.files[0]) importSessionsFromFile(e.target.files[0], 'replace'); 
+                }; 
+                input.click(); 
+            }); 
+            document.getElementById('importMergeBtn').addEventListener('click', () => { 
+                const input = document.createElement('input'); 
+                input.type = 'file'; 
+                input.accept = 'application/json'; 
+                input.onchange = (e) => { 
+                    if (e.target.files[0]) importSessionsFromFile(e.target.files[0], 'merge'); 
+                }; 
+                input.click(); 
+            }); 
+            document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+            document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+            document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+                document.getElementById('sidebarPanel').classList.toggle('open');
+            });
+            document.getElementById('closeSidebarBtn').addEventListener('click', closeSidebar);
+            
+            // 浏览器选择器
+            document.getElementById('browserToggle').addEventListener('click', toggleBrowserMenu);
+            document.addEventListener('click', (e) => {
+                const selector = document.querySelector('.browser-selector');
+                if (!selector.contains(e.target)) {
+                    document.getElementById('browserDropdown').classList.remove('show');
+                }
+            });
+            
+            // 输入框
+            const ta = document.getElementById('messageInput'); 
+            ta.addEventListener('keydown', (e) => { 
+                if (e.key === 'Enter' && !e.shiftKey) { 
+                    e.preventDefault(); 
+                    handleSend(); 
+                } 
+            }); 
+            ta.addEventListener('input', function() { 
+                this.style.height = 'auto'; 
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px'; 
+            });
+            
+            // 设置项监听
+            document.getElementById('defaultModelSwitch').onchange = () => { 
+                document.getElementById('defaultModelSelect').disabled = !document.getElementById('defaultModelSwitch').checked; 
+                saveToStorage(); 
+            }; 
+            document.getElementById('customApiSwitch').onchange = () => { 
+                const d = !document.getElementById('customApiSwitch').checked; 
+                document.getElementById('customApiUrl').disabled = d; 
+                document.getElementById('customApiKey').disabled = d; 
+                saveToStorage(); 
+            }; 
+            document.getElementById('monoOnlySwitch').onchange = () => { 
+                refreshFontSelect(); 
+                saveToStorage(); 
+            }; 
+            document.getElementById('fontSelect').onchange = () => { 
+                document.documentElement.style.setProperty('--font-mono', document.getElementById('fontSelect').value);
+                saveToStorage(); 
+            };
+            
+            // 加载会话
+            const stored = localStorage.getItem('deepchat_sessions'); 
+            if (stored) { 
+                try { 
+                    const parsed = JSON.parse(stored); 
+                    for (const [id, data] of Object.entries(parsed)) { 
+                        const msgs = (data.messages || []).map(m => { 
+                            if (!m.uid) m.uid = generateMessageUid(); 
+                            return m; 
+                        }); 
+                        sessions.set(id, { ...data, messages: msgs }); 
+                    } 
+                } catch(e) {} 
+            } 
+            
+            if (sessions.size === 0) { 
+                const defId = generateSessionId(); 
+                sessions.set(defId, { 
+                    id: defId, 
+                    title: "新对话", 
+                    messages: [], 
+                    createdAt: Date.now(), 
+                    updatedAt: Date.now() 
+                }); 
+                persistSessions(); 
+            } 
+            
+            const sorted = Array.from(sessions.values()).sort((a,b) => b.updatedAt - a.updatedAt); 
+            currentSessionId = sorted[0].id; 
+            
+            renderSessionList(); 
+            renderMessages(); 
+            lucide.createIcons();
+            scrollToBottom();
+            
+            // 监听系统主题变化
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+                if (config.theme === 'system') {
+                    applyTheme(e.matches ? 'dark' : 'light');
+                }
+            });
+        }
+
+        // 启动
+        document.addEventListener('DOMContentLoaded', initialize);
+    </script>
+</body>
+</html>
